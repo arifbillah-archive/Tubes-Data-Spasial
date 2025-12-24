@@ -1,0 +1,33 @@
+# ====== 1. Install paket (cukup sekali) ======
+install.packages("sf")
+install.packages("spatstat.geom")
+install.packages("spatstat.explore")
+
+
+# ====== 3. Set folder kerja (UBAH SESUAI FOLDER ANDA) ======
+setwd("C:/Users/ferdy/Downloads/spasial")
+
+library(sf)
+library(spatstat.geom)
+library(spatstat.explore)
+
+rs_sf <- st_read("RS_points_ONLY_UTM.gpkg")
+st_geometry_type(rs_sf)
+
+# rs_sf sudah POINT murni
+rs_sf <- st_transform(rs_sf, 32749)
+
+# window dari bounding box RS
+bbox <- st_bbox(rs_sf)
+
+win <- owin(
+  xrange = c(as.numeric(bbox["xmin"]), as.numeric(bbox["xmax"])),
+  yrange = c(as.numeric(bbox["ymin"]), as.numeric(bbox["ymax"]))
+)
+
+# konversi ke ppp
+rs_ppp <- as.ppp(rs_sf, W = win)
+
+# Ripley's L Function
+L <- Lest(rs_ppp, correction = "border")
+plot(L, main = "Ripley's L Function")
